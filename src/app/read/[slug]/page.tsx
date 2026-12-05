@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import ViewTracker from "../../../components/ViewTracker";
 
 const texts: Record<string, { title: string; body: string }> = {
   noch: {
@@ -30,6 +31,7 @@ export default async function ReadPage({
 
   return (
     <main className="min-h-screen bg-[#1a1814] text-[#efe6d6] px-6 py-10 max-w-3xl mx-auto">
+      <ViewTracker slug={slug} title={t.title} />
       <h1 className="text-3xl text-[#c4a574] mb-6">{t.title}</h1>
       <article className="bg-[#efe6d6] text-[#12110e] p-10 leading-relaxed text-lg">{t.body}</article>
       <a href="/mybook-universe/authors/lina" className="inline-block mt-8 text-[#c4a574]">← К автору</a>

@@ -1,17 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import { getUser, type User } from "../../lib/auth";
+import { getReadings, getTodayStats, type Reading } from "../../lib/views";
 
 const base = "/mybook-universe";
 
-const readings = [
-  { reader: "неизвестный читатель 1", work: "Ночная полка", date: "05.12.2026", time: "23:40", source: "прямая" },
-  { reader: "неизвестный читатель 2", work: "Руны и финансы", date: "05.12.2026", time: "23:12", source: "yandex.ru" },
-  { reader: "неизвестный читатель 3", work: "Чёрная нитка", date: "05.12.2026", time: "22:55", source: "google.com" },
-];
-
 export default function Account() {
   const [user, setU] = useState<User | null | undefined>(undefined);
+  const [list, setList] = useState<Reading[]>([]);
+  const [stats, setStats] = useState({ readers: 0, views: 0 });
 
   useEffect(() => {
     const u = getUser();
@@ -20,6 +17,8 @@ export default function Account() {
       return;
     }
     setU(u);
+    setList(getReadings());
+    setStats(getTodayStats());
   }, []);
 
   if (!user) return <main className="min-h-screen bg-[#12110e] text-[#efe6d6] p-10">Загрузка…</main>;
@@ -43,8 +42,8 @@ export default function Account() {
             <h2 className="text-xl text-[#c4a574] mb-3">Ваша статистика</h2>
             <ul className="text-sm space-y-1">
               <li>Опубликовано произведений: <span className="text-[#c4a574]">3</span></li>
-              <li>Читателей: <span className="text-[#c4a574]">0</span> + сегодня <span className="text-[#c4a574]">0</span></li>
-              <li>Прочтений сегодня: <span className="text-[#c4a574]">0</span></li>
+              <li>Читателей сегодня: <span className="text-[#c4a574]">{stats.readers}</span></li>
+              <li>Прочтений сегодня: <span className="text-[#c4a574]">{stats.views}</span></li>
             </ul>
           </section>
 
@@ -62,8 +61,13 @@ export default function Account() {
                   </tr>
                 </thead>
                 <tbody>
-                  {readings.map((r, i) => (
-                    <tr key={i} className="border-b border-[#c4a574]/10">
+                  {list.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="py-6 text-[#a39886]">Пока нет прочтений.</td>
+                    </tr>
+                  )}
+                  {list.map((r) => (
+                    <tr key={r.id} className="border-b border-[#c4a574]/10">
                       <td className="py-2">{r.reader}</td>
                       <td>{r.work}</td>
                       <td>{r.date}</td>
@@ -74,7 +78,7 @@ export default function Account() {
                 </tbody>
               </table>
             </div>
-            <p className="text-xs text-[#a39886] mt-3">Живые данные появятся после подключения аналитики. Сейчас — пример структуры.</p>
+            <p className="text-xs text-[#a39886] mt-3">Данные из этого браузера. Для общей статистики подключи свой номер счётчика в layout.</p>
           </section>
         </div>
       </div>
