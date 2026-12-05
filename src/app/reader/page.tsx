@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 
+const base = "/mybook-universe";
+
 export default function Reader() {
   const [page, setPage] = useState(1);
   const pages = [
@@ -20,7 +22,7 @@ export default function Reader() {
         <span>Страница {page} из {pages.length}</span>
         <button onClick={() => setPage(Math.min(pages.length, page + 1))} className="px-4 py-2 border border-[#c4a574] text-[#c4a574]">→</button>
       </div>
-      <a href="/library" className="inline-block mt-8 text-[#c4a574]">← К полке</a>
+      <a href={`${base}/library`} className="inline-block mt-8 text-[#c4a574]">← К полке</a>
     </main>
   );
 }
