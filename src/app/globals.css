@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
-body {
-  background: #12110e;
-  color: #efe6d6;
-  font-family: "Cormorant Garamond", Georgia, serif;
+@layer base {
+  body {
+    background: #12110e;
+    color: #efe6d6;
+    font-family: "Cormorant Garamond", Georgia, serif;
+  }
 }
