@@ -8,7 +8,7 @@ const base="/mybook-universe";
 const uid=()=>typeof crypto!=="undefined"&&"randomUUID" in crypto?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2);
 const button="rounded border border-[#c4a574]/60 px-4 py-2 text-sm text-[#e8d5b3] hover:bg-[#c4a574]/15";
 const field="w-full rounded border border-[#c4a574]/35 bg-[#171511] px-3 py-2 text-[#f1e8d9] outline-none focus:border-[#c4a574]";
-const kinds: Record<Mode,WorkKind|undefined>={library:"book",editor:undefined,blog:"post",audio:"audio",publications:"post",reader:undefined};
+const kinds: Record<Mode,WorkKind|undefined>={library:"book",editor:"book",blog:"post",audio:"audio",publications:undefined,reader:undefined};
 
 export default function StudioWorkspace({mode}:{mode:Mode}) {
  const [items,setItems]=useState<Work[]>([]);
@@ -24,7 +24,7 @@ export default function StudioWorkspace({mode}:{mode:Mode}) {
  const epubRef=useRef<HTMLDivElement>(null);
  const user=typeof window!=="undefined"?getUser():null;
  const isOwner=user?.role==="owner";
- const visible=useMemo(()=>items.filter(x=>(!kinds[mode]||x.kind===kinds[mode])&&[x.title,x.author,x.genre].join(" ").toLowerCase().includes(filter.toLowerCase())),[items,mode,filter]);
+ const visible=useMemo(()=>items.filter(x=>(mode==="publications"?x.kind!=="audio":(!kinds[mode]||x.kind===kinds[mode]))&&[x.title,x.author,x.genre].join(" ").toLowerCase().includes(filter.toLowerCase())),[items,mode,filter]);
  async function refresh(){try{setItems(await allWorks())}catch{setNotice("Не удалось открыть локальное хранилище.")}}
  useEffect(()=>{refresh();},[]);
  useEffect(()=>{if(mode==="reader"){const id=localStorage.getItem("mbu_active_work"); if(id) allWorks().then(xs=>setActive(xs.find(x=>x.id===id)||null));}},[mode]);
@@ -61,7 +61,7 @@ export default function StudioWorkspace({mode}:{mode:Mode}) {
  <div ref={epubRef} className="mb-5"/><article style={{fontSize}} className={"mx-auto max-w-3xl whitespace-pre-wrap rounded-sm p-6 leading-[1.85] shadow-xl md:p-12 "+(theme==="night"?"bg-[#171a20] text-[#d9d7d0]":theme==="sepia"?"bg-[#e8dcc2] text-[#403323]":"bg-[#f4efe4] text-[#28231d]")}>{readerText||(!active.file?"У этого произведения пока нет текста.": "Загружаем документ…")}</article>
  <section className="mx-auto mt-8 max-w-3xl"><h2 className="mb-3 text-xl text-[#d5b77f]">Комментарии читателей</h2>{comments.map(c=><div key={c.id} className="mb-3 flex items-start justify-between gap-3 border-b border-[#c4a574]/20 py-3"><div><b>{c.author}</b><p>{c.text}</p></div>{isOwner&&<button className={button} onClick={()=>delComment(c.id)}>Удалить</button>}</div>)}<form onSubmit={addComment} className="mt-4 space-y-2"><input className={field} value={commentName} onChange={e=>setCommentName(e.target.value)} placeholder="Ваше имя"/><textarea className={field} value={commentText} onChange={e=>setCommentText(e.target.value)} placeholder="Комментарий" rows={3}/><button className={button}>Отправить</button></form></section></>}</main>;
  return <main className={shell+" mx-auto max-w-6xl"}>{heading}
- {(mode==="editor"||mode==="blog"||mode==="audio"||(mode==="library"&&formOpen))&&<form onSubmit={submit} className="mb-8 grid gap-3 rounded border border-[#c4a574]/30 bg-[#191711] p-4 md:grid-cols-2">
+ {(mode==="editor"||mode==="blog"||mode==="audio"||((mode==="library"||mode==="publications")&&formOpen))&&<form onSubmit={submit} className="mb-8 grid gap-3 rounded border border-[#c4a574]/30 bg-[#191711] p-4 md:grid-cols-2">
  <h2 className="md:col-span-2 text-xl text-[#d5b77f]">{editing?"Редактировать материал":mode==="audio"?"Добавить аудиокнигу":mode==="blog"?"Новая запись блога":"Новое произведение"}</h2>
  <input className={field} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Название *" required/>
  <input className={field} value={author} onChange={e=>setAuthor(e.target.value)} placeholder="Автор"/>
