@@ -79,7 +79,18 @@ export default function StudioWorkspace({mode}:{mode:Mode}) {
  {w.cover?<img className="h-52 w-full object-cover" src={URL.createObjectURL(w.cover)} alt={w.title}/>:<div className="flex h-40 items-center justify-center bg-[#211e17] text-4xl text-[#8c744e]">❧</div>}
  <div className="p-4"><p className="text-xs uppercase tracking-wider text-[#a98d62]">{w.genre}</p><h2 className="mt-1 text-xl text-[#e7d2ac]">{w.title}</h2><p className="text-sm text-[#a39886]">{w.author}</p>{w.description&&<p className="mt-2 text-sm">{w.description}</p>}
  {w.kind==="audio"&&w.file&&<audio className="mt-3 w-full" controls src={URL.createObjectURL(w.file)}/>}
- <div className="mt-4 flex flex-wrap gap-2">{w.kind==="book"&&<button className={button} onClick={()=>openReader(w)}>Читать</button>}<button className={button} onClick={()=>copy(w)}>Копировать</button>{(w.file||w.body)&&<button className={button} onClick={()=>downloadWork(w)}>Скачать</button>}{canManage(w)&&<><button className={button} onClick={()=>startEdit(w)}>Изменить</button><button className={button} onClick={()=>del(w)}>Удалить</button></>}</div>
- </div></article>)}</div>{visible.length===0&&<p className="py-10 text-center text-[#a39886]">Пока здесь нет материалов. Добавьте первую книгу или запись через редактор.</p>}
+ <div className="mt-4 flex flex-wrap gap-2">{w.kind==="book"&&<button className={button} onClick={()=>openReader(w)}>Читать</button>}<button className={button} onClick={()=>copy(w)}>Копировать</button>{(w.file||w.body)&&<button className={button} onClick={()=>downloadWork(w)}>Скачать</button>}{w.cover&&<button className={button} onClick={()=>download(w.cover,(w.title||"book")+"-cover")}>Скачать обложку</button>}{canManage(w)&&<><button className={button} onClick={()=>startEdit(w)}>Изменить</button><button className={button} onClick={()=>del(w)}>Удалить</button></>}</div>
+ </div><WorkCommentPanel workId={w.id} isOwner={isOwner}/></article>)}</div>{visible.length===0&&<p className="py-10 text-center text-[#a39886]">Пока здесь нет материалов. Добавьте первую книгу или запись через редактор.</p>}
  </main>;
+}
+
+
+function WorkCommentPanel({workId,isOwner}:{workId:string;isOwner:boolean}) {
+ const [comments,setComments]=useState<CommentRecord[]>([]);
+ const [name,setName]=useState("Читатель");
+ const [text,setText]=useState("");
+ useEffect(()=>{commentsFor(workId).then(setComments)},[workId]);
+ async function submit(e:React.FormEvent){e.preventDefault();if(!text.trim())return;await saveComment({id:uid(),workId,author:name.trim()||"Читатель",text:text.trim(),createdAt:Date.now()});setComments(await commentsFor(workId));setText("")}
+ async function remove(id:string){if(!isOwner||!confirm("Удалить комментарий?"))return;await removeComment(id);setComments(await commentsFor(workId))}
+ return <section className="border-t border-[#c4a574]/20 px-4 py-3"><p className="mb-2 text-xs uppercase tracking-wider text-[#b99a67]">Комментарии · {comments.length}</p>{comments.map(c=><div key={c.id} className="mb-2 flex items-start justify-between gap-2 text-sm"><p><b>{c.author}:</b> {c.text}</p>{isOwner&&<button className="text-xs text-[#d5b77f] underline" onClick={()=>remove(c.id)}>Удалить</button>}</div>)}<form onSubmit={submit} className="mt-2 space-y-2"><input className={field} value={name} onChange={e=>setName(e.target.value)} placeholder="Ваше имя"/><textarea className={field} rows={2} value={text} onChange={e=>setText(e.target.value)} placeholder="Оставить комментарий"/><button className={button}>Отправить</button></form></section>
 }
