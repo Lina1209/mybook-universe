@@ -19,8 +19,13 @@ export function generateStaticParams() {
   return Object.keys(texts).map((slug) => ({ slug }));
 }
 
-export default function ReadPage({ params }: { params: { slug: string } }) {
-  const t = texts[params.slug];
+export default async function ReadPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const t = texts[slug];
   if (!t) notFound();
 
   return (
