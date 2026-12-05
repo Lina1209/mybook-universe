@@ -1,3 +1,5 @@
+const base = "/mybook-universe";
+
 export default function Publications() {
   const works = [
     { title: "Текущее состояние человека", author: "Лина Винтер", reads: 47, source: "прямая" },
@@ -17,7 +19,7 @@ export default function Publications() {
           <tbody>
             {works.map((w) => (
               <tr key={w.title} className="border-b border-[#c4a574]/10">
-                <td className="py-3"><a href="/reader" className="hover:text-[#c4a574]">{w.title}</a></td>
+                <td className="py-3"><a href={`${base}/reader`} className="hover:text-[#c4a574]">{w.title}</a></td>
                 <td>{w.author}</td>
                 <td>{w.reads}</td>
                 <td>{w.source}</td>
@@ -26,7 +28,7 @@ export default function Publications() {
           </tbody>
         </table>
       </div>
-      <a href="/" className="inline-block mt-10 text-[#c4a574]">← На главную</a>
+      <a href={`${base}/`} className="inline-block mt-10 text-[#c4a574]">← На главную</a>
     </main>
   );
 }
