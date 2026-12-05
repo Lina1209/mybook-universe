@@ -1,6 +1,8 @@
 name: Validate MyBook Universe
 
 on:
+  push:
+    branches: [feature/author-studio-reader]
   pull_request:
     branches: [main]
   workflow_dispatch:
