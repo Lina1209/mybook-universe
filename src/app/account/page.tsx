@@ -4,6 +4,12 @@ import { getUser, type User } from "../../lib/auth";
 
 const base = "/mybook-universe";
 
+const readings = [
+  { reader: "неизвестный читатель 1", work: "Ночная полка", date: "05.12.2026", time: "23:40", source: "прямая" },
+  { reader: "неизвестный читатель 2", work: "Руны и финансы", date: "05.12.2026", time: "23:12", source: "yandex.ru" },
+  { reader: "неизвестный читатель 3", work: "Чёрная нитка", date: "05.12.2026", time: "22:55", source: "google.com" },
+];
+
 export default function Account() {
   const [user, setU] = useState<User | null | undefined>(undefined);
 
@@ -19,25 +25,58 @@ export default function Account() {
   if (!user) return <main className="min-h-screen bg-[#12110e] text-[#efe6d6] p-10">Загрузка…</main>;
 
   return (
-    <main className="min-h-screen bg-[#12110e] text-[#efe6d6] px-6 py-10 max-w-2xl mx-auto">
-      <h1 className="text-4xl text-[#c4a574] mb-2">Кабинет</h1>
-      <p className="text-[#a39886] mb-8">{user.name} · {user.role}</p>
+    <main className="min-h-screen bg-[#12110e] text-[#efe6d6] px-4 py-8 md:px-8">
+      <h1 className="text-3xl text-[#c4a574] mb-6">Кабинет автора · {user.name}</h1>
 
-      {user.role === "owner" && (
-        <div className="border border-[#c4a574]/40 p-6 mb-6">
-          <h2 className="text-2xl mb-2">Владелец</h2>
-          <p>Логин: <span className="text-[#c4a574]">{user.login}</span></p>
-          <p>Email: {user.email}</p>
-          <p className="text-sm text-[#a39886] mt-2">Блог, заявки авторов, аналитика.</p>
-          <a href={`${base}/blog`} className="inline-block mt-4 text-[#c4a574]">К блогу →</a>
+      <div className="grid md:grid-cols-[200px_1fr] gap-6">
+        <aside className="border border-[#c4a574]/30 p-4 text-sm space-y-2">
+          <p className="text-[#c4a574] font-medium mb-2">Схема</p>
+          <a href={`${base}/authors/lina`} className="block hover:text-[#c4a574]">Ваша страница</a>
+          <a href={`${base}/publications`} className="block hover:text-[#c4a574]">Произведения</a>
+          <a href={`${base}/editor`} className="block hover:text-[#c4a574]">Опубликовать</a>
+          <a href={`${base}/blog`} className="block hover:text-[#c4a574]">Блог</a>
+          <a href={`${base}/account`} className="block hover:text-[#c4a574]">Статистика</a>
+        </aside>
+
+        <div className="space-y-6">
+          <section className="border border-[#c4a574]/30 p-5">
+            <h2 className="text-xl text-[#c4a574] mb-3">Ваша статистика</h2>
+            <ul className="text-sm space-y-1">
+              <li>Опубликовано произведений: <span className="text-[#c4a574]">3</span></li>
+              <li>Читателей: <span className="text-[#c4a574]">0</span> + сегодня <span className="text-[#c4a574]">0</span></li>
+              <li>Прочтений сегодня: <span className="text-[#c4a574]">0</span></li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-xl text-[#c4a574] mb-3">Список прочтений</h2>
+            <div className="overflow-x-auto text-sm">
+              <table className="w-full">
+                <thead className="text-[#c4a574] border-b border-[#c4a574]/30">
+                  <tr>
+                    <th className="text-left py-2">Читатель</th>
+                    <th className="text-left">Произведение</th>
+                    <th>Дата</th>
+                    <th>Время</th>
+                    <th>Источник</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {readings.map((r, i) => (
+                    <tr key={i} className="border-b border-[#c4a574]/10">
+                      <td className="py-2">{r.reader}</td>
+                      <td>{r.work}</td>
+                      <td>{r.date}</td>
+                      <td>{r.time}</td>
+                      <td>{r.source}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-[#a39886] mt-3">Живые данные появятся после подключения аналитики. Сейчас — пример структуры.</p>
+          </section>
         </div>
-      )}
-
-      <div className="border border-[#c4a574]/40 p-6">
-        <h2 className="text-2xl mb-2">Автор</h2>
-        <p>Твои произведения и черновики.</p>
-        <a href={`${base}/editor`} className="inline-block mt-4 mr-4 text-[#c4a574]">Открыть редактор →</a>
-        <a href={`${base}/authors/lina`} className="inline-block mt-4 text-[#c4a574]">Карточка автора →</a>
       </div>
     </main>
   );
