@@ -1,22 +1,34 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getUser, logout, type User } from "../lib/auth";
 
-const base = process.env.NEXT_PUBLIC_BASE || "";
-
-const links = [
-  { href: `${base}/`, label: "Главная" },
-  { href: `${base}/library`, label: "Полка" },
-  { href: `${base}/reader`, label: "Читалка" },
-  { href: `${base}/audiobooks`, label: "Аудиокниги" },
-  { href: `${base}/publications`, label: "Публикации" },
-  { href: `${base}/blog`, label: "Блог" },
-  { href: `${base}/account`, label: "Кабинет" },
-  { href: `${base}/login`, label: "Вход" },
-  { href: `${base}/register`, label: "Регистрация" },
-];
+const base = "/mybook-universe";
 
 export default function Sidebar() {
   const [open, setOpen] = useState(false);
+  const [user, setU] = useState<User | null>(null);
+
+  useEffect(() => {
+    setU(getUser());
+  }, []);
+
+  const publicLinks = [
+    { href: `${base}/`, label: "Главная" },
+    { href: `${base}/library`, label: "Полка" },
+    { href: `${base}/audiobooks`, label: "Аудиокниги" },
+    { href: `${base}/publications`, label: "Публикации" },
+    { href: `${base}/authors/lina`, label: "Авторы" },
+    { href: `${base}/blog`, label: "Блог" },
+  ];
+
+  const authLinks = user
+    ? [{ href: `${base}/account`, label: "Кабинет" }]
+    : [
+        { href: `${base}/login`, label: "Вход" },
+        { href: `${base}/register`, label: "Регистрация" },
+      ];
+
+  const links = [...publicLinks, ...authLinks];
 
   return (
     <>
@@ -35,7 +47,22 @@ export default function Sidebar() {
             </a>
           ))}
         </nav>
-        <p className="mt-10 text-xs text-[#a39886]">Владелец: lyudmila1209</p>
+        {user ? (
+          <div className="mt-10 text-xs text-[#a39886]">
+            <p>{user.name} · {user.role}</p>
+            <button
+              onClick={() => {
+                logout();
+                window.location.href = `${base}/`;
+              }}
+              className="mt-2 text-[#c4a574]"
+            >
+              Выйти
+            </button>
+          </div>
+        ) : (
+          <p className="mt-10 text-xs text-[#a39886]">Гость</p>
+        )}
       </aside>
     </>
   );
