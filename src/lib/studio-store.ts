@@ -47,8 +47,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
-function mapWork(item: ApiWork): Work {
-  return {
+async function mapWork(item: ApiWork, loadPrivateCover = false): Promise<Work> {
+  const work: Work = {
     id: item.id,
     kind: item.kind,
     title: item.title,
@@ -64,6 +64,11 @@ function mapWork(item: ApiWork): Work {
     createdAt: item.createdAt ? Date.parse(item.createdAt) || Date.now() : Date.now(),
     updatedAt: item.updatedAt ? Date.parse(item.updatedAt) || Date.now() : Date.now(),
   };
+  if (loadPrivateCover && work.coverUrl && getToken()) {
+    const response = await fetch(work.coverUrl, { headers: { Authorization: "Bearer " + getToken() } });
+    if (response.ok) work.cover = await response.blob();
+  }
+  return work;
 }
 
 async function upload(file: Blob, fileName: string, purpose: "book" | "cover" | "audio") {
@@ -80,7 +85,9 @@ export async function allWorks(): Promise<Work[]> {
   const user = getUser();
   const path = user?.role === "owner" || user?.role === "author" ? "/api/author/works" : "/api/creator/works";
   const result = await request<{ items: ApiWork[] }>(path);
-  return (result.items || []).map(mapWork).sort((a, b) => b.updatedAt - a.updatedAt);
+  const privateWorks = user?.role === "owner" || user?.role === "author";
+  const mapped = await Promise.all((result.items || []).map(item => mapWork(item, privateWorks)));
+  return mapped.sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 export async function saveWork(work: Work) {
