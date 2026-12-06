@@ -97,15 +97,14 @@ export default function Account() {
 
   return (
     <main className="min-h-screen bg-[#12110e] text-[#efe6d6] px-4 py-8 md:px-8">
-      <h1 className="text-3xl text-[#c4a574] mb-6">Кабинет автора · {user.name}</h1>
+      <h1 className="text-3xl text-[#c4a574] mb-6">{user.role === "guest" ? "Кабинет читателя" : "Кабинет автора"} · {user.name}</h1>
 
       <div className="grid md:grid-cols-[200px_1fr] gap-6">
         <aside className="border border-[#c4a574]/30 p-4 text-sm space-y-2">
           <p className="text-[#c4a574] font-medium mb-2">Схема</p>
           <a href={`${base}/authors/lina`} className="block hover:text-[#c4a574]">Ваша страница</a>
           <a href={`${base}/publications`} className="block hover:text-[#c4a574]">Произведения</a>
-          <a href={`${base}/editor`} className="block hover:text-[#c4a574]">Опубликовать</a>
-          <a href={`${base}/blog`} className="block hover:text-[#c4a574]">Блог</a>
+          {(user.role === "owner" || user.role === "author") && <><a href={`${base}/editor`} className="block hover:text-[#c4a574]">Опубликовать</a><a href={`${base}/blog`} className="block hover:text-[#c4a574]">Блог</a></>}
           <a href={`${base}/account`} className="block hover:text-[#c4a574]">Статистика</a>
         </aside>
 
