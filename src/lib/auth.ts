@@ -60,6 +60,7 @@ export async function register(name: string, email: string, password: string): P
     displayName: name.trim(),
     email: email.trim().toLowerCase(),
     password,
+    returnUrl: typeof window !== "undefined" ? window.location.origin + "/mybook-universe/account/" : "",
   });
   return result.message || "Регистрация принята. Проверьте электронную почту.";
 }
