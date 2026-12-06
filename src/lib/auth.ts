@@ -1,31 +1,80 @@
 export type User = { login: string; name: string; role: "owner" | "author" | "guest"; email?: string };
 
-const OWNER: User = {
-  login: "lyudmila1209",
-  name: "Лина Винтер",
-  role: "owner",
-  email: "haritonova-lyudm@yandex.ru",
-};
+export const API_BASE =
+  process.env.NEXT_PUBLIC_CREATOR_API_URL ||
+  "https://my-book-reader-api.ludmilaharitonova721.workers.dev";
+
+const TOKEN_KEY = "mbu_api_token";
+const USER_KEY = "mbu_user";
+
+export function getToken(): string {
+  if (typeof window === "undefined") return "";
+  return localStorage.getItem(TOKEN_KEY) || "";
+}
 
 export function getUser(): User | null {
   if (typeof window === "undefined") return null;
-  const raw = localStorage.getItem("mbu_user");
-  return raw ? JSON.parse(raw) : null;
+  try {
+    const raw = localStorage.getItem(USER_KEY);
+    return raw ? (JSON.parse(raw) as User) : null;
+  } catch {
+    localStorage.removeItem(USER_KEY);
+    return null;
+  }
 }
 
-export function setUser(u: User) {
-  localStorage.setItem("mbu_user", JSON.stringify(u));
+function saveSession(token: string, user: User) {
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+
+async function post<T>(path: string, body: unknown): Promise<T> {
+  const response = await fetch(API_BASE + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || data.message || "Не удалось связаться с сервером.");
+  return data as T;
+}
+
+export async function login(loginOrEmail: string, password: string): Promise<User> {
+  const email = loginOrEmail.trim().toLowerCase();
+  if (!email.includes("@")) throw new Error("Для входа укажите адрес электронной почты.");
+  try {
+    const reader = await post<{ token: string; user: { id: string; email: string; displayName: string; roles: string[] } }>("/api/auth/reader-login", { email, password });
+    const role = reader.user.roles.includes("author") ? "author" : "guest";
+    const user: User = { login: reader.user.id, name: reader.user.displayName, role, email: reader.user.email };
+    saveSession(reader.token, user);
+    return user;
+  } catch {
+    const owner = await post<{ token: string; user?: { name?: string; email?: string } }>("/api/auth/login", { email, password });
+    const user: User = { login: email, name: owner.user?.name || "Лина", role: "owner", email };
+    saveSession(owner.token, user);
+    return user;
+  }
+}
+export async function register(name: string, email: string, password: string): Promise<string> {
+  const result = await post<{ message?: string }>("/api/auth/register", {
+    displayName: name.trim(),
+    email: email.trim().toLowerCase(),
+    password,
+    returnUrl: typeof window !== "undefined" ? window.location.origin + "/mybook-universe/account/" : "",
+  });
+  return result.message || "Регистрация принята. Проверьте электронную почту.";
 }
 
 export function logout() {
-  localStorage.removeItem("mbu_user");
-}
-
-export function tryLogin(loginOrEmail: string, pass: string): User | null {
-  const id = loginOrEmail.trim().toLowerCase();
-  if (pass === "owner" && (id === "lyudmila1209" || id === "haritonova-lyudm@yandex.ru" || id === "ludmilaharitonova721@gmail.com")) {
-    setUser(OWNER);
-    return OWNER;
+  const token = getToken();
+  if (typeof window !== "undefined") {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
   }
-  return null;
+  if (token) {
+    void fetch(API_BASE + "/api/auth/logout", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token },
+    }).catch(() => undefined);
+  }
 }

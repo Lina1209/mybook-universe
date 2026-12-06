@@ -15,6 +15,7 @@ export default function Sidebar() {
   const publicLinks = [
     { href: `${base}/`, label: "Главная" },
     { href: `${base}/library`, label: "Полка" },
+    { href: `${base}/reader`, label: "Читалка" },
     { href: `${base}/audiobooks`, label: "Аудиокниги" },
     { href: `${base}/publications`, label: "Публикации" },
     { href: `${base}/authors/lina`, label: "Авторы" },
@@ -22,7 +23,9 @@ export default function Sidebar() {
   ];
 
   const authLinks = user
-    ? [{ href: `${base}/account`, label: "Кабинет" }]
+    ? user.role === "owner" || user.role === "author"
+      ? [{ href: `${base}/account`, label: "Кабинет автора" }, { href: `${base}/editor`, label: "Редактор" }]
+      : [{ href: `${base}/account`, label: "Кабинет читателя" }]
     : [
         { href: `${base}/login`, label: "Вход" },
         { href: `${base}/register`, label: "Регистрация" },
