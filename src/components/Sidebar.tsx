@@ -23,7 +23,9 @@ export default function Sidebar() {
   ];
 
   const authLinks = user
-    ? [{ href: `${base}/account`, label: "Кабинет" }, { href: `${base}/editor`, label: "Редактор" }]
+    ? user.role === "owner" || user.role === "author"
+      ? [{ href: `${base}/account`, label: "Кабинет автора" }, { href: `${base}/editor`, label: "Редактор" }]
+      : [{ href: `${base}/account`, label: "Кабинет читателя" }]
     : [
         { href: `${base}/login`, label: "Вход" },
         { href: `${base}/register`, label: "Регистрация" },
