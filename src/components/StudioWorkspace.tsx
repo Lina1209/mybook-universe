@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { allWorks, saveWork, removeWork, commentsFor, saveComment, removeComment, type Work, type WorkKind, type CommentRecord } from "../lib/studio-store";
-import { getUser } from "../lib/auth";
+import { getToken, getUser } from "../lib/auth";
 
 type Mode = "library" | "editor" | "blog" | "audio" | "publications" | "reader";
 const base="/mybook-universe";
@@ -50,7 +50,7 @@ export default function StudioWorkspace({mode}:{mode:Mode}) {
  function canManage(_w:Work){return !!user&&(isOwner||user.role==="author")}
  async function del(w:Work){if(!canManage(w)){setNotice("Изменять и удалять материал может только его автор или владелец.");return}if(!confirm("Удалить материал без возможности восстановления?"))return;await removeWork(w.id);if(active?.id===w.id)setActive(null);await refresh();setNotice("Материал удалён.")}
  function download(blob?:Blob,name="download"){if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
- async function downloadWork(w:Work){if(w.file){download(w.file,w.fileName||w.title);return}if(w.fileUrl){const a=document.createElement("a");a.href=w.fileUrl;a.download=w.fileName||w.title;a.target="_blank";a.click();return}const blob=new Blob([[w.title,w.author,w.description,w.body].filter(Boolean).join("\n\n")],{type:"text/plain;charset=utf-8"});download(blob,(w.title||"book")+".txt")}
+ async function downloadWork(w:Work){if(w.file){download(w.file,w.fileName||w.title);return}if(w.fileUrl){try{const response=await fetch(w.fileUrl,{headers:{Authorization:"Bearer "+getToken()}});if(!response.ok)throw new Error("Не удалось скачать файл.");download(await response.blob(),w.fileName||w.title)}catch(error){setNotice(error instanceof Error?error.message:"Не удалось скачать файл.")}return}const blob=new Blob([[w.title,w.author,w.description,w.body].filter(Boolean).join("\n\n")],{type:"text/plain;charset=utf-8"});download(blob,(w.title||"book")+".txt")}
  async function copy(w:Work){const text=[w.title,w.author,w.description,w.body].filter(Boolean).join("\n\n");try{await navigator.clipboard.writeText(text);setNotice("Текст скопирован.")}catch{setNotice("Копирование недоступно в этом браузере.")}}
  function openReader(w:Work){localStorage.setItem("mbu_active_work",w.id);window.location.href=base+"/reader"}
  async function addComment(e:React.FormEvent){e.preventDefault();if(!active||!commentText.trim())return;const c={id:uid(),workId:active.id,author:commentName||"Читатель",text:commentText.trim(),createdAt:Date.now()};await saveComment(c);setComments(await commentsFor(active.id));setCommentText("")}
@@ -79,8 +79,8 @@ export default function StudioWorkspace({mode}:{mode:Mode}) {
  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{visible.map(w=><article key={w.id} className="overflow-hidden rounded border border-[#c4a574]/30 bg-[#191711]">
  {w.cover||w.coverUrl?<img className="h-52 w-full object-cover" src={w.cover?URL.createObjectURL(w.cover):w.coverUrl} alt={w.title}/>:<div className="flex h-40 items-center justify-center bg-[#211e17] text-4xl text-[#8c744e]">❧</div>}
  <div className="p-4"><p className="text-xs uppercase tracking-wider text-[#a98d62]">{w.genre}</p><h2 className="mt-1 text-xl text-[#e7d2ac]">{w.title}</h2><p className="text-sm text-[#a39886]">{w.author}</p>{w.description&&<p className="mt-2 text-sm">{w.description}</p>}
- {w.kind==="audio"&&(w.file||w.fileUrl)&&<audio className="mt-3 w-full" controls src={w.file?URL.createObjectURL(w.file):w.fileUrl}/>}
- <div className="mt-4 flex flex-wrap gap-2">{w.kind==="book"&&<button className={button} onClick={()=>openReader(w)}>Читать</button>}<button className={button} onClick={()=>copy(w)}>Копировать</button>{(w.file||w.fileUrl||w.body)&&<button className={button} onClick={()=>downloadWork(w)}>Скачать</button>}{(w.cover||w.coverUrl)&&<button className={button} onClick={()=>{if(w.cover)download(w.cover,(w.title||"book")+"-cover");else window.open(w.coverUrl,"_blank","noopener,noreferrer")}}>Обложка</button>}{canManage(w)&&<><button className={button} onClick={()=>startEdit(w)}>Изменить</button><button className={button} onClick={()=>del(w)}>Удалить</button></>}</div>
+ {w.kind==="audio"&&w.status==="published"&&w.fileUrl&&<audio className="mt-3 w-full" controls src={w.fileUrl}/ >}{w.kind==="audio"&&w.status!=="published"&&<p className="mt-3 text-xs text-[#a39886]">Аудиофайл сохранён · ожидает публикации</p>}
+ <div className="mt-4 flex flex-wrap gap-2">{w.kind==="book"&&<button className={button} onClick={()=>openReader(w)}>Читать</button>}<button className={button} onClick={()=>copy(w)}>Копировать</button>{(w.file||w.fileUrl||w.body)&&<button className={button} onClick={()=>downloadWork(w)}>Скачать</button>}{(w.cover||w.coverUrl)&&<button className={button} onClick={async()=>{if(w.cover)download(w.cover,(w.title||"book")+"-cover");else if(w.coverUrl){try{const response=await fetch(w.coverUrl,{headers:{Authorization:"Bearer "+getToken()}});if(!response.ok)throw new Error("Не удалось скачать обложку.");download(await response.blob(),(w.title||"book")+"-cover")}catch(error){setNotice(error instanceof Error?error.message:"Не удалось скачать обложку.")}}}}>Обложка</button>}{canManage(w)&&<><button className={button} onClick={()=>startEdit(w)}>Изменить</button><button className={button} onClick={()=>del(w)}>Удалить</button></>}</div>
  </div><WorkCommentPanel workId={w.id} isOwner={isOwner}/></article>)}</div>{visible.length===0&&<p className="py-10 text-center text-[#a39886]">Пока здесь нет материалов. Добавьте первую книгу или запись через редактор.</p>}
  </main>;
 }
