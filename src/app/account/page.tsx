@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { API_BASE, getUser, type User } from "../../lib/auth";
+import { API_BASE, getToken, getUser, type User } from "../../lib/auth";
 import { getReadings, getTodayStats, type Reading } from "../../lib/views";
 
 const base = "/mybook-universe";
@@ -10,6 +10,14 @@ export default function Account() {
   const [list, setList] = useState<Reading[]>([]);
   const [stats, setStats] = useState({ readers: 0, views: 0 });
   const [verification, setVerification] = useState("");
+  const [adminUsers, setAdminUsers] = useState<{id:string;email:string;displayName:string;status:string;roles:string[]}[]>([]);
+  const [authorProfiles, setAuthorProfiles] = useState<{slug:string;displayName:string;published:boolean}[]>([]);
+  const [selectedUser, setSelectedUser] = useState("");
+  const [selectedAuthor, setSelectedAuthor] = useState("lina");
+  const [profileName, setProfileName] = useState("");
+  const [profileSlug, setProfileSlug] = useState("");
+  const [profileBio, setProfileBio] = useState("");
+  const [adminMessage, setAdminMessage] = useState("");
 
   useEffect(() => {
     const verifyToken = new URLSearchParams(window.location.search).get("verify");
@@ -34,9 +42,57 @@ export default function Account() {
     setU(u);
     setList(getReadings());
     setStats(getTodayStats());
+    if (u.role === "owner") {
+      const headers = { Authorization: "Bearer " + getToken() };
+      Promise.all([
+        fetch(API_BASE + "/api/admin/users", { headers }).then(response => response.json()),
+        fetch(API_BASE + "/api/admin/authors", { headers }).then(response => response.json()),
+      ]).then(([usersData, authorsData]) => {
+        setAdminUsers(usersData.items || []);
+        setAuthorProfiles(authorsData.items || []);
+      }).catch(() => setAdminMessage("Не удалось загрузить управление авторами."));
+    }
   }, []);
 
   if (verification) return <main className="min-h-screen bg-[#12110e] text-[#efe6d6] p-10"><section className="mx-auto max-w-xl border border-[#c4a574]/40 p-8"><h1 className="mb-4 text-2xl text-[#c4a574]">Подтверждение почты</h1><p>{verification}</p><a className="mt-6 inline-block text-[#d5b77f] underline" href={`${base}/login`}>Перейти ко входу</a></section></main>;
+  async function createAuthorProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setAdminMessage("");
+    try {
+      const response = await fetch(API_BASE + "/api/admin/authors", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + getToken() },
+        body: JSON.stringify({ displayName: profileName, slug: profileSlug, bio: profileBio, published: true }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Не удалось создать страницу автора.");
+      const list = await fetch(API_BASE + "/api/admin/authors", { headers: { Authorization: "Bearer " + getToken() } }).then(r => r.json());
+      setAuthorProfiles(list.items || []);
+      setSelectedAuthor(data.slug);
+      setAdminMessage("Страница автора создана.");
+      setProfileName(""); setProfileSlug(""); setProfileBio("");
+    } catch (error) {
+      setAdminMessage(error instanceof Error ? error.message : "Ошибка создания страницы.");
+    }
+  }
+
+  async function linkAuthorAccount() {
+    setAdminMessage("");
+    try {
+      const response = await fetch(API_BASE + "/api/admin/author-accounts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + getToken() },
+        body: JSON.stringify({ userId: selectedUser, authorSlug: selectedAuthor }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Не удалось открыть кабинет автора.");
+      setAdminMessage("Кабинет автора подключён. Пользователь может войти и публиковать материалы.");
+      setAdminUsers(items => items.map(item => item.id === selectedUser ? { ...item, roles: Array.from(new Set([...item.roles, "author"])) } : item));
+    } catch (error) {
+      setAdminMessage(error instanceof Error ? error.message : "Ошибка назначения роли.");
+    }
+  }
+
   if (!user) return <main className="min-h-screen bg-[#12110e] text-[#efe6d6] p-10">Загрузка…</main>;
 
   return (
@@ -62,6 +118,34 @@ export default function Account() {
               <li>Прочтений сегодня: <span className="text-[#c4a574]">{stats.views}</span></li>
             </ul>
           </section>
+
+          {user.role === "owner" && (
+            <section className="space-y-5 border border-[#c4a574]/30 p-5">
+              <div>
+                <h2 className="text-xl text-[#c4a574] mb-2">Управление авторами</h2>
+                <p className="mb-3 text-sm text-[#a39886]">Сначала создайте страницу автора, затем привяжите к ней подтверждённый аккаунт. Роль автора назначается только владельцем.</p>
+                <div className="grid gap-3 md:grid-cols-2">
+                  <select className="bg-[#1a1814] border border-[#c4a574]/40 px-3 py-2" value={selectedUser} onChange={e=>setSelectedUser(e.target.value)}>
+                    <option value="">Выберите подтверждённый аккаунт</option>
+                    {adminUsers.filter(item=>item.status==="active").map(item=><option key={item.id} value={item.id}>{item.displayName} · {item.email} · {item.roles.join(", ")}</option>)}
+                  </select>
+                  <select className="bg-[#1a1814] border border-[#c4a574]/40 px-3 py-2" value={selectedAuthor} onChange={e=>setSelectedAuthor(e.target.value)}>
+                    <option value="">Страница автора</option>
+                    {authorProfiles.map(item=><option key={item.slug} value={item.slug}>{item.displayName} · {item.slug}</option>)}
+                  </select>
+                </div>
+                <button disabled={!selectedUser||!selectedAuthor} onClick={linkAuthorAccount} className="mt-3 border border-[#c4a574] px-4 py-2 text-sm text-[#d5b77f] disabled:opacity-40">Открыть кабинет автора</button>
+              </div>
+              <form onSubmit={createAuthorProfile} className="grid gap-3 md:grid-cols-2">
+                <h3 className="md:col-span-2 text-lg text-[#d5b77f]">Создать страницу автора</h3>
+                <input required minLength={2} maxLength={120} value={profileName} onChange={e=>setProfileName(e.target.value)} placeholder="Имя автора" className="bg-[#1a1814] border border-[#c4a574]/40 px-3 py-2"/>
+                <input required pattern="[a-z0-9_-]{3,100}" value={profileSlug} onChange={e=>setProfileSlug(e.target.value.toLowerCase())} placeholder="Адрес страницы: author-name" className="bg-[#1a1814] border border-[#c4a574]/40 px-3 py-2"/>
+                <textarea value={profileBio} onChange={e=>setProfileBio(e.target.value)} placeholder="Краткая биография" rows={3} className="md:col-span-2 bg-[#1a1814] border border-[#c4a574]/40 px-3 py-2"/>
+                <button className="md:col-span-2 w-fit bg-[#c4a574] px-4 py-2 text-sm text-[#12110e]">Создать страницу</button>
+              </form>
+              {adminMessage && <p role="status" className="text-sm text-[#d5b77f]">{adminMessage}</p>}
+            </section>
+          )}
 
           <section>
             <h2 className="text-xl text-[#c4a574] mb-3">Список прочтений</h2>
