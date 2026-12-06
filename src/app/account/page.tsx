@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { getUser, type User } from "../../lib/auth";
+import { API_BASE, getUser, type User } from "../../lib/auth";
 import { getReadings, getTodayStats, type Reading } from "../../lib/views";
 
 const base = "/mybook-universe";
@@ -9,8 +9,23 @@ export default function Account() {
   const [user, setU] = useState<User | null | undefined>(undefined);
   const [list, setList] = useState<Reading[]>([]);
   const [stats, setStats] = useState({ readers: 0, views: 0 });
+  const [verification, setVerification] = useState("");
 
   useEffect(() => {
+    const verifyToken = new URLSearchParams(window.location.search).get("verify");
+    if (verifyToken) {
+      fetch(API_BASE + "/api/auth/verify-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: verifyToken }),
+      }).then(async response => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "Ссылка недействительна или уже использована.");
+        setVerification(data.message || "Почта подтверждена. Теперь можно войти.");
+        window.history.replaceState({}, "", window.location.pathname);
+      }).catch(error => setVerification(error instanceof Error ? error.message : "Не удалось подтвердить почту."));
+      return;
+    }
     const u = getUser();
     if (!u) {
       window.location.href = `${base}/login`;
@@ -21,6 +36,7 @@ export default function Account() {
     setStats(getTodayStats());
   }, []);
 
+  if (verification) return <main className="min-h-screen bg-[#12110e] text-[#efe6d6] p-10"><section className="mx-auto max-w-xl border border-[#c4a574]/40 p-8"><h1 className="mb-4 text-2xl text-[#c4a574]">Подтверждение почты</h1><p>{verification}</p><a className="mt-6 inline-block text-[#d5b77f] underline" href={`${base}/login`}>Перейти ко входу</a></section></main>;
   if (!user) return <main className="min-h-screen bg-[#12110e] text-[#efe6d6] p-10">Загрузка…</main>;
 
   return (
