@@ -43,19 +43,18 @@ export async function login(loginOrEmail: string, password: string): Promise<Use
   const email = loginOrEmail.trim().toLowerCase();
   if (!email.includes("@")) throw new Error("Для входа укажите адрес электронной почты.");
   try {
-    const owner = await post<{ token: string; user?: { name?: string; email?: string } }>("/api/auth/login", { email, password });
-    const user: User = { login: email, name: owner.user?.name || "Лина", role: "owner", email };
-    saveSession(owner.token, user);
-    return user;
-  } catch {
     const reader = await post<{ token: string; user: { id: string; email: string; displayName: string; roles: string[] } }>("/api/auth/reader-login", { email, password });
     const role = reader.user.roles.includes("author") ? "author" : "guest";
     const user: User = { login: reader.user.id, name: reader.user.displayName, role, email: reader.user.email };
     saveSession(reader.token, user);
     return user;
+  } catch {
+    const owner = await post<{ token: string; user?: { name?: string; email?: string } }>("/api/auth/login", { email, password });
+    const user: User = { login: email, name: owner.user?.name || "Лина", role: "owner", email };
+    saveSession(owner.token, user);
+    return user;
   }
 }
-
 export async function register(name: string, email: string, password: string): Promise<string> {
   const result = await post<{ message?: string }>("/api/auth/register", {
     displayName: name.trim(),
