@@ -47,7 +47,7 @@ export async function login(loginOrEmail: string, password: string): Promise<Use
     const user: User = { login: email, name: owner.user?.name || "Лина", role: "owner", email };
     saveSession(owner.token, user);
     return user;
-  } catch (ownerError) {
+  } catch {
     const reader = await post<{ token: string; user: { id: string; email: string; displayName: string; roles: string[] } }>("/api/auth/reader-login", { email, password });
     const role = reader.user.roles.includes("author") ? "author" : "guest";
     const user: User = { login: reader.user.id, name: reader.user.displayName, role, email: reader.user.email };
@@ -65,16 +65,16 @@ export async function register(name: string, email: string, password: string): P
   return result.message || "Регистрация принята. Проверьте электронную почту.";
 }
 
-export async function logout() {
+export function logout() {
   const token = getToken();
-  if (token) {
-    await fetch(API_BASE + "/api/auth/logout", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + token },
-    }).catch(() => undefined);
-  }
   if (typeof window !== "undefined") {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+  }
+  if (token) {
+    void fetch(API_BASE + "/api/auth/logout", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token },
+    }).catch(() => undefined);
   }
 }
