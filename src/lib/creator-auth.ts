@@ -60,7 +60,7 @@ export async function register(name: string, email: string, password: string): P
     displayName: name.trim(),
     email: email.trim().toLowerCase(),
     password,
-    returnUrl: typeof window !== "undefined" ? window.location.origin + "/mybook-universe/account/" : "",
+    returnUrl: typeof window !== "undefined" ? window.location.origin + (window.location.pathname.startsWith("/mybook-universe") ? "/mybook-universe" : "") + "/studio/verify/" : "",
   });
   return result.message || "Регистрация принята. Проверьте электронную почту.";
 }
@@ -77,4 +77,9 @@ export function logout() {
       headers: { Authorization: "Bearer " + token },
     }).catch(() => undefined);
   }
+}
+
+export async function verifyEmail(token: string): Promise<string> {
+  const result = await post<{ message?: string }>("/api/auth/verify-email", { token });
+  return result.message || "Адрес электронной почты подтверждён. Теперь можно войти.";
 }
