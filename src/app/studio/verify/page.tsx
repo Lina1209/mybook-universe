@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { verifyEmail } from "../../../lib/creator-auth";
 
+const studioHref = process.env.GITHUB_PAGES ? "/mybook-universe/studio/" : "/studio/";
+
 export default function StudioVerifyPage() {
   const [message, setMessage] = useState("Проверяем ссылку подтверждения…");
   const [error, setError] = useState(false);
@@ -24,7 +26,7 @@ export default function StudioVerifyPage() {
       <p className="text-xs uppercase tracking-[.25em] text-[#a98d62]">MyBook Universe</p>
       <h1 className="my-4 text-3xl text-[#d5b77f]">Подтверждение почты</h1>
       <p role="status" className={error ? "text-[#e3b878]" : "text-[#efe6d6]"}>{message}</p>
-      <a className="mt-6 inline-block text-sm text-[#d5b77f] underline" href="/mybook-universe/studio/">Перейти ко входу в студию</a>
+      <a className="mt-6 inline-block text-sm text-[#d5b77f] underline" href={studioHref}>Перейти ко входу в студию</a>
     </section>
   </main>;
 }
