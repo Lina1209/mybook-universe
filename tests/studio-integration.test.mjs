@@ -52,3 +52,21 @@ test("navigation exposes the separate creator studio", async () => {
   const source = await read("../src/components/Sidebar.tsx");
   assert.match(source, /href: `\$\{base\}\/studio`/);
 });
+
+test("reader registration and email verification use the studio callback", async () => {
+  const auth = await read("../src/lib/creator-auth.ts");
+  const gate = await read("../src/components/StudioGate.tsx");
+  const verify = await read("../src/app/studio/verify/page.tsx");
+  assert.match(auth, /\/studio\/verify\//);
+  assert.match(auth, /\/api\/auth\/verify-email/);
+  assert.match(gate, /register\(name, email, password\)/);
+  assert.match(gate, /роль автора выдаёт только владелец/i);
+  assert.match(verify, /verifyEmail\(token\)/);
+});
+
+test("studio navigation supports both GitHub Pages and root-hosted previews", async () => {
+  const gate = await read("../src/components/StudioGate.tsx");
+  const verify = await read("../src/app/studio/verify/page.tsx");
+  assert.match(gate, /process\.env\.GITHUB_PAGES \? "\/mybook-universe\/" : "\/"/);
+  assert.match(verify, /process\.env\.GITHUB_PAGES \? "\/mybook-universe\/studio\/" : "\/studio\/"/);
+});
