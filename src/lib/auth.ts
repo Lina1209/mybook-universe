@@ -1,8 +1,7 @@
 export type User = { login: string; name: string; role: "owner" | "author" | "guest"; email?: string };
 
-export const API_BASE =
-  process.env.NEXT_PUBLIC_CREATOR_API_URL ||
-  "https://my-book-reader-api.ludmilaharitonova721.workers.dev";
+// Never silently route a preview or an unconfigured build to production.
+export const API_BASE = (process.env.NEXT_PUBLIC_CREATOR_API_URL || "").replace(/\\/$/, "");
 
 const TOKEN_KEY = "mbu_api_token";
 const USER_KEY = "mbu_user";
@@ -29,6 +28,7 @@ function saveSession(token: string, user: User) {
 }
 
 async function post<T>(path: string, body: unknown): Promise<T> {
+  if (!API_BASE) throw new Error("Сервер проекта не настроен для этой сборки. Укажите NEXT_PUBLIC_CREATOR_API_URL.");
   const response = await fetch(API_BASE + path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
