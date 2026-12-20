@@ -109,14 +109,16 @@ export default function Account() {
         </aside>
 
         <div className="space-y-6">
-          <section className="border border-[#c4a574]/30 p-5">
-            <h2 className="text-xl text-[#c4a574] mb-3">Ваша статистика</h2>
-            <ul className="text-sm space-y-1">
-              <li>Опубликовано произведений: <span className="text-[#c4a574]">3</span></li>
-              <li>Читателей сегодня: <span className="text-[#c4a574]">{stats.readers}</span></li>
-              <li>Прочтений сегодня: <span className="text-[#c4a574]">{stats.views}</span></li>
-            </ul>
-          </section>
+          {user.role === "owner" && (
+            <section className="border border-[#c4a574]/30 p-5">
+              <h2 className="text-xl text-[#c4a574] mb-3">Локальная статистика владельца</h2>
+              <ul className="text-sm space-y-1">
+                <li>Читателей сегодня в этом браузере: <span className="text-[#c4a574]">{stats.readers}</span></li>
+                <li>Прочтений сегодня в этом браузере: <span className="text-[#c4a574]">{stats.views}</span></li>
+              </ul>
+              <p className="mt-3 text-xs text-[#a39886]">Это локальные данные текущего браузера, а не общая статистика сайта. Серверные счётчики ещё не подключены.</p>
+            </section>
+          )}
 
           {user.role === "owner" && (
             <section className="space-y-5 border border-[#c4a574]/30 p-5">
@@ -146,8 +148,9 @@ export default function Account() {
             </section>
           )}
 
+          {user.role === "owner" && (
           <section>
-            <h2 className="text-xl text-[#c4a574] mb-3">Список прочтений</h2>
+            <h2 className="text-xl text-[#c4a574] mb-3">Локальный список прочтений</h2>
             <div className="overflow-x-auto text-sm">
               <table className="w-full">
                 <thead className="text-[#c4a574] border-b border-[#c4a574]/30">
@@ -177,8 +180,9 @@ export default function Account() {
                 </tbody>
               </table>
             </div>
-            <p className="text-xs text-[#a39886] mt-3">Данные из этого браузера. Для общей статистики подключи свой номер счётчика в layout.</p>
+            <p className="text-xs text-[#a39886] mt-3">Данные доступны только владельцу и хранятся в этом браузере. Они не являются общей статистикой посетителей.</p>
           </section>
+          )}
         </div>
       </div>
     </main>
