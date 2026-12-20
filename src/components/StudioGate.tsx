@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import StudioWorkspace from "./StudioWorkspace";
 import { API_BASE, getToken, getUser, login, type User } from "../lib/creator-auth";
-import type { WorkKind } from "../lib/studio-store";
 
 type Mode = "library" | "editor" | "blog" | "audio" | "publications" | "reader";
 
