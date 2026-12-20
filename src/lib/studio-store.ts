@@ -32,6 +32,7 @@ type ApiWork = {
 type ApiComment = { id: string; author: string; text: string; createdAt: string };
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (!API_BASE) throw new Error("Сервер проекта не настроен для этой сборки. Укажите NEXT_PUBLIC_CREATOR_API_URL.");
   const token = getToken();
   const headers = new Headers(init.headers || {});
   if (token) headers.set("Authorization", "Bearer " + token);
