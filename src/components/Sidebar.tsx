@@ -20,6 +20,7 @@ export default function Sidebar() {
     { href: `${base}/blog`, label: "Блог" },
     { href: `${base}/library`, label: "Полка" },
     { href: `${base}/audiobooks`, label: "Аудиокниги" },
+    { href: `${base}/studio`, label: "Авторская студия" },
     ...(user
       ? [{ href: `${base}/account`, label: "Кабинет" }, { href: `${base}/editor`, label: "Опубликовать" }]
       : [{ href: `${base}/login`, label: "Вход" }, { href: `${base}/register`, label: "Регистрация" }]),

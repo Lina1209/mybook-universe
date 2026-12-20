@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { getUser } from "../../lib/auth";
-import { copyText, deleteItem, downloadItem, ensureSeeds, fileToItem, listItems, type ShelfItem } from "../../lib/shelf";
+import { copyText, deleteItem, downloadItem, ensureSeeds, fileToItem, type ShelfItem } from "../../lib/shelf";
 
 const base = "/mybook-universe";
 
