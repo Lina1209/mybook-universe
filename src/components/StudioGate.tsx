@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import StudioWorkspace from "./StudioWorkspace";
 import { API_BASE, getToken, getUser, login, register, type User } from "../lib/creator-auth";
 
+const homeHref = process.env.GITHUB_PAGES ? "/mybook-universe/" : "/";
+
 type Mode = "library" | "editor" | "blog" | "audio" | "publications" | "reader";
 
 export default function StudioGate({ mode }: { mode: Mode }) {
@@ -67,7 +69,7 @@ export default function StudioGate({ mode }: { mode: Mode }) {
       {message && <p role="status" className="mt-4 text-sm text-[#e3b878]">{message}</p>}
       <button type="button" disabled={!API_BASE || busy} onClick={()=>{setRegisterMode(!registerMode);setMessage("");}} className="mt-5 text-sm text-[#d5b77f] underline disabled:opacity-50">{registerMode ? "Уже есть аккаунт? Войти" : "Создать аккаунт читателя"}</button>
       <p className="mt-5 text-xs text-[#a39886]">Почта подтверждается письмом. Роль автора выдаёт только владелец; регистрация не даёт права публикации автоматически.</p>
-      <a className="mt-5 inline-block text-sm text-[#d5b77f] underline" href="/mybook-universe/">Вернуться на главную</a>
+      <a className="mt-5 inline-block text-sm text-[#d5b77f] underline" href={homeHref}>Вернуться на главную</a>
     </section>
   </main>;
 }
