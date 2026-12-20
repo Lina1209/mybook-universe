@@ -1,7 +1,7 @@
 export type User = { login: string; name: string; role: "owner" | "author" | "guest"; email?: string };
 
 // Never silently route a preview or an unconfigured build to production.
-export const API_BASE = (process.env.NEXT_PUBLIC_CREATOR_API_URL || "").replace(/\\/$/, "");
+export const API_BASE = process.env.NEXT_PUBLIC_CREATOR_API_URL || "";
 
 const TOKEN_KEY = "mbu_api_token";
 const USER_KEY = "mbu_user";
