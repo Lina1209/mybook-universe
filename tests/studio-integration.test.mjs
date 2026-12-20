@@ -12,10 +12,12 @@ test("creator studio routes are additive and present", async () => {
     "../src/app/studio/editor/page.tsx",
     "../src/app/studio/blog/page.tsx",
     "../src/app/studio/audio/page.tsx",
+    "../src/app/studio/verify/page.tsx",
   ];
   for (const route of routes) {
     const source = await read(route);
-    assert.match(source, /StudioGate/);
+    if (route.includes("/verify/")) assert.match(source, /verifyEmail/);
+    else assert.match(source, /StudioGate/);
   }
 });
 
