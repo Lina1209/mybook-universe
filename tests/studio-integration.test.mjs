@@ -70,3 +70,8 @@ test("studio navigation supports both GitHub Pages and root-hosted previews", as
   assert.match(gate, /process\.env\.GITHUB_PAGES \? "\/mybook-universe\/" : "\/"/);
   assert.match(verify, /process\.env\.GITHUB_PAGES \? "\/mybook-universe\/studio\/" : "\/studio\/"/);
 });
+
+test("owner authentication is attempted before reader authentication", async () => {
+  const source = await read("../src/lib/creator-auth.ts");
+  assert.ok(source.indexOf('"/api/auth/login"') < source.indexOf('"/api/auth/reader-login"'));
+});
